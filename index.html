@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StreamX</title>
+  <style>
+    :root{
+      --bg:#0f0f12;
+      --card:#121217;
+      --muted:#9aa0a6;
+      --accent:#ff3b3f;
+      --glass: rgba(255,255,255,0.03);
+      --max-width:1200px;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#0b0b0d 0%, #0f1113 100%);
+      color:#e8eef2;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Top navbar */
+    .topbar{
+      height:64px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:0 18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border-bottom:1px solid rgba(255,255,255,0.02);
+      position:sticky;top:0;z-index:40;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--accent)
+    }
+    .brand .logo{width:34px;height:24px;background:var(--accent);border-radius:3px;display:inline-block}
+
+    .search{
+      margin-left:8px;flex:1;max-width:720px;display:flex;align-items:center;
+      background:var(--glass);padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.02);
+    }
+    .search input{flex:1;background:transparent;border:0;padding:8px 10px;color:inherit;outline:none}
+    .search button{border:0;background:transparent;padding:8px 12px;color:var(--muted);cursor:pointer}
+
+    .icons{display:flex;gap:12px;align-items:center;margin-left:auto}
+    .icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center}
+
+    /* Layout */
+    .wrap{max-width:var(--max-width);margin:18px auto;padding:0 18px;display:grid;grid-template-columns:240px 1fr;gap:18px}
+
+    /* Sidebar */
+    .sidebar{background:transparent;padding:8px 6px}
+    .side-list{list-style:none;margin:0;padding:8px;border-radius:8px}
+    .side-list a{display:block;padding:10px 12px;border-radius:6px;color:var(--muted);text-decoration:none;margin-bottom:6px}
+    .side-list a:hover{background:rgba(255,255,255,0.02);color:#fff}
+
+    /* Main feed */
+    .feed{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;align-items:start
+    }
+
+    .video-card{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.02)}
+    .thumb{position:relative;padding-top:56.25%;background:#000}
+    .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .duration{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,0.7);padding:4px 6px;border-radius:4px;font-size:12px}
+    .meta{display:flex;padding:12px;gap:10px}
+    .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#374151,#1f2937)}
+    .mtext{flex:1}
+    .title{font-size:14px;font-weight:600;margin:0 0 6px}
+    .channel{font-size:13px;color:var(--muted);margin:0}
+    .views{font-size:12px;color:var(--muted);margin-top:6px}
+
+    /* watch overlay (pure CSS modal using :target) */
+    .watch-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;z-index:80;padding:28px;overflow:auto}
+    .watch-overlay:target{display:block}
+    .watch-modal{max-width:1100px;margin:24px auto;background:var(--card);border-radius:10px;overflow:hidden;display:grid;grid-template-columns:1fr 360px;gap:0;border:1px solid rgba(255,255,255,0.03)}
+
+    .player{background:#000;padding:12px}
+    .player video{width:100%;height:100%;max-height:68vh;background:#000;border-radius:6px}
+    .pmeta{padding:12px}
+    .rel-videos{border-left:1px solid rgba(255,255,255,0.02);padding:12px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+    .rel-item{display:flex;gap:10px;margin-bottom:12px}
+    .rel-thumb{width:120px;height:68px;background:#111;border-radius:6px;overflow:hidden}
+    .rel-thumb img{width:100%;height:100%;object-fit:cover}
+    .rel-title{font-size:13px;margin:0}
+
+    /* Footer close */
+    .close-btn{position:absolute;right:28px;top:28px;background:rgba(0,0,0,0.6);padding:8px 10px;border-radius:6px;color:#fff;text-decoration:none}
+
+    /* Responsive */
+    @media (max-width:900px){.wrap{grid-template-columns:1fr}.watch-modal{grid-template-columns:1fr}.rel-thumb{width:100px;height:58px}}
+    @media (max-width:480px){.search{max-width:unset}.brand{font-size:16px}.topbar{padding:8px}}
+
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="logo"></span>StreamX</div>
+    <form class="search" action="#" onsubmit="return false;">
+      <input placeholder="Search videos, channels, tags..." aria-label="search" />
+      <button>🔍</button>
+    </form>
+    <div class="icons">
+      <div class="icon">⬆️</div>
+      <div class="icon">🔔</div>
+      <div class="icon">👤</div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <aside class="sidebar">
+      <nav class="side-list">
+        <a href="#">Home</a>
+        <a href="#">Explore</a>
+        <a href="#">Subscriptions</a>
+        <a href="#">Library</a>
+        <a href="#">History</a>
+      </nav>
+    </aside>
+
+    <section class="main">
+      <h2 style="margin:8px 0 16px">Recommended</h2>
+      <section class="feed">
+
+        <!-- Video card 1 -->
+        <article class="video-card">
+          <a class="thumb" href="#watch-1">
+            <img src="https://images.unsplash.com/photo-1495700456774-4a8b73f7b1f8?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="video thumbnail" />
+            <span class="duration">12:34</span>
+          </a>
+          <div class="meta">
+            <div class="avatar"></div>
+            <div class="mtext">
+              <p class="title">Sample Video — Amazing Demo</p>
+              <p class="channel">ChannelName • 120K views • 2 days ago</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Video card 2 -->
+        <article class="video-card">
+          <a class="thumb" href="#watch-2">
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="video thumbnail" />
+            <span class="duration">8:21</span>
+          </a>
+          <div class="meta">
+            <div class="avatar"></div>
+            <div class="mtext">
+              <p class="title">Another Demo — Responsive Layout</p>
+              <p class="channel">Design Channel • 54K views • 1 week ago</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Video card 3 -->
+        <article class="video-card">
+          <a class="thumb" href="#watch-3">
+            <img src="https://images.unsplash.com/photo-1504198453319-5ce911bafcde?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="video thumbnail" />
+            <span class="duration">22:10</span>
+          </a>
+          <div class="meta">
+            <div class="avatar"></div>
+            <div class="mtext">
+              <p class="title">Long Video Example</p>
+              <p class="channel">EduChannel • 830K views • 3 months ago</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Duplicate a few to show grid -->
+        <article class="video-card">
+          <a class="thumb" href="#watch-1">
+            <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="video thumbnail" />
+            <span class="duration">3:44</span>
+          </a>
+          <div class="meta">
+            <div class="avatar"></div>
+            <div class="mtext">
+              <p class="title">Short Clip</p>
+              <p class="channel">Shorts • 12K views</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="video-card">
+          <a class="thumb" href="#watch-2">
+            <img src="https://images.unsplash.com/photo-1499744937866-dc6a845f5d6b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="video thumbnail" />
+            <span class="duration">15:02</span>
+          </a>
+          <div class="meta">
+            <div class="avatar"></div>
+            <div class="mtext">
+              <p class="title">Interview &amp; Talk</p>
+              <p class="channel">Talks • 90K views</p>
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </section>
+  </main>
+
+  <!-- Watch overlays (3 sample videos). These use fragment identifiers and :target (no JS). Replace the video src with your streaming URL or HLS manifest. -->
+
+  <div id="watch-1" class="watch-overlay">
+    <a class="close-btn" href="#">✕ Close</a>
+    <div class="watch-modal">
+      <div class="player">
+        <!-- Replace the <source> with your real stream (mp4, webm, or use HLS with a JS player). Autoplay may be blocked by browsers. -->
+        <video controls playsinline>
+          <source src="/media/sample-1.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="pmeta">
+          <h3 style="margin:8px 0 4px">Sample Video — Amazing Demo</h3>
+          <p style="margin:0;color:var(--muted)">ChannelName • 120K views • Published: Nov 1, 2025</p>
+        </div>
+      </div>
+      <aside class="rel-videos">
+        <h4 style="margin-top:0">Up next</h4>
+        <div class="rel-item"><div class="rel-thumb"><img src="https://images.unsplash.com/photo-1495700456774-4a8b73f7b1f8?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"/></div><div><p class="rel-title">Responsive Layout — Quick Tips</p></div></div>
+        <div class="rel-item"><div class="rel-thumb"><img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"/></div><div><p class="rel-title">Design Patterns for Web</p></div></div>
+        <div class="rel-item"><div class="rel-thumb"><img src="https://images.unsplash.com/photo-1504198453319-5ce911bafcde?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"/></div><div><p class="rel-title">Building a Video Site Without JS</p></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="watch-2" class="watch-overlay">
+    <a class="close-btn" href="#">✕ Close</a>
+    <div class="watch-modal">
+      <div class="player">
+        <video controls playsinline>
+          <source src="/media/sample-2.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="pmeta">
+          <h3 style="margin:8px 0 4px">Another Demo — Responsive Layout</h3>
+          <p style="margin:0;color:var(--muted)">Design Channel • 54K views • Published: Oct 12, 2025</p>
+        </div>
+      </div>
+      <aside class="rel-videos">
+        <h4 style="margin-top:0">Up next</h4>
+        <div class="rel-item"><div class="rel-thumb"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"/></div><div><p class="rel-title">CSS Grid Masterclass</p></div></div>
+        <div class="rel-item"><div class="rel-thumb"><img src="https://images.unsplash.com/photo-1499744937866-dc6a845f5d6b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"/></div><div><p class="rel-title">Minimal UI Patterns</p></div></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="watch-3" class="watch-overlay">
+    <a class="close-btn" href="#">✕ Close</a>
+    <div class="watch-modal">
+      <div class="player">
+        <video controls playsinline>
+          <source src="/media/sample-3.mp4" type="video/mp4">
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="pmeta">
+          <h3 style="margin:8px 0 4px">Long Video Example</h3>
+          <p style="margin:0;color:var(--muted)">EduChannel • 830K views • Published: Aug 2, 2025</p>
+        </div>
+      </div>
+      <aside class="rel-videos">
+        <h4 style="margin-top:0">Up next</h4>
+        <div class="rel-item"><div class="rel-thumb"><img src="https://images.unsplash.com/photo-1499744937866-dc6a845f5d6b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder"/></div><div><p class="rel-title">Part 2 — Advanced</p></div></div>
+      </aside>
+    </div>
+  </div>
+
+</body>
+</html>
